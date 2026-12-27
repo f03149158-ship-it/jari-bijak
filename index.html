@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#cbe6fb">
+<title>Jari Bijak | Kuiz Interaktif PdP</title>
+<meta name="description" content="Kuiz interaktif berasaskan kamera untuk guru dan murid di Malaysia.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>☝️</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Baloo+Thambi+2:wght@500;700;800&family=Noto+Naskh+Arabic:wght@500;700&family=Noto+Sans+SC:wght@500;700;900&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header id="bar">
+  <button id="btnKembali" class="bar-btn" hidden><span class="anak" aria-hidden="true">←</span> <span data-t="kembali"></span></button>
+  <div class="bar-kanan">
+    <button id="btnBunyi" class="bar-btn"></button>
+    <label class="pilih-bahasa"><span aria-hidden="true">🌐</span><span class="sr" data-t="bahasa"></span><select id="bahasa"></select></label>
+  </div>
+</header>
+
+<main>
+  <section id="s-menu" class="skrin">
+    <div class="kad kad-menu">
+      <div class="logo" aria-hidden="true">☝️</div>
+      <h1><span data-t="tajuk1"></span> <span class="hijau" data-t="tajuk2"></span></h1>
+      <p class="sub" data-t="subtajuk"></p>
+      <div class="grid2">
+        <button class="btn biru" id="m1" data-t="satuPemain"></button>
+        <button class="btn merah" id="m2" data-t="duaPemain"></button>
+        <button class="btn ungu" id="mBina" data-t="binaKuiz"></button>
+        <button class="btn kelabu" id="mCara" data-t="caraMain"></button>
+      </div>
+      <p id="notaDraf" class="nota" data-t="draf" hidden></p>
+    </div>
+  </section>
+
+  <section id="s-topik" class="skrin" hidden>
+    <div class="lebar">
+      <h2 data-t="pilihTopik"></h2>
+      <div class="bil" role="group" aria-labelledby="lblBil">
+        <span id="lblBil" data-t="bilSoalan"></span>
+        <button data-bil="5">5</button><button data-bil="10">10</button>
+      </div>
+      <div id="senaraiTopik" class="topik-grid"></div>
+    </div>
+  </section>
+
+  <section id="s-bina" class="skrin atas" hidden>
+    <div class="lebar">
+      <h2 data-t="binaKuiz"></h2>
+      <div class="bina-grid">
+        <div>
+          <div class="panel">
+            <h3 data-t="importTajuk"></h3>
+            <p class="kecil" data-t="importNota"></p>
+            <div class="baris">
+              <label class="btn kecil-btn hijau-btn"><span data-t="pilihFail"></span><input id="fail" class="sr" type="file" accept=".xlsx,.xls,.csv"></label>
+              <button id="templat" class="btn kecil-btn kelabu" data-t="muatTurun"></button>
+            </div>
+            <p id="mesejFail" class="mesej" role="status"></p>
+          </div>
+          <form id="borang" class="panel" novalidate>
+            <h3 data-t="tambahTajuk"></h3>
+            <label><span data-t="soalan"></span><textarea name="s" rows="2" dir="auto"></textarea></label>
+            <label><span data-t="jBetul"></span><input name="b" dir="auto" autocomplete="off"></label>
+            <label><span><span data-t="jSalah"></span> 1</span><input name="x1" dir="auto" autocomplete="off"></label>
+            <label><span><span data-t="jSalah"></span> 2</span><input name="x2" dir="auto" autocomplete="off"></label>
+            <label><span><span data-t="jSalah"></span> 3</span><input name="x3" dir="auto" autocomplete="off"></label>
+            <button class="btn kecil-btn ungu" data-t="tambah"></button>
+            <p id="mesejBorang" class="mesej" role="status"></p>
+          </form>
+        </div>
+        <div class="panel">
+          <div class="baris antara"><h3><span data-t="senarai"></span> (<span id="bilSenarai">0</span>)</h3>
+            <button id="padamSemua" class="pautan" data-t="padamSemua"></button></div>
+          <ol id="senarai"></ol>
+          <p id="kosong" class="kecil" data-t="kosong"></p>
+          <div class="baris" id="mainKuiz">
+            <button class="btn kecil-btn biru" id="k1" data-t="satuPemain"></button>
+            <button class="btn kecil-btn merah" id="k2" data-t="duaPemain"></button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="s-main" class="skrin-main" hidden>
+    <video id="video" playsinline muted></video>
+    <div class="gelap"></div>
+    <div id="arena"></div>
+    <div id="penunjuk" aria-hidden="true"></div>
+    <button id="keluar">✕</button>
+    <div id="lapisan" class="lapisan" hidden>
+      <div class="kad kad-kecil" id="kadKamera">
+        <div class="putar" id="putar"></div>
+        <h2 id="tKamera"></h2><p id="nKamera"></p>
+        <div class="baris tengah">
+          <button class="btn kecil-btn hijau-btn" id="cubaLagi" data-t="cubaLagi" hidden></button>
+          <button class="btn kecil-btn biru" id="tanpaKamera" data-t="tanpaKamera"></button>
+          <button class="btn kecil-btn kelabu" id="batal" data-t="batal"></button>
+        </div>
+      </div>
+      <div id="kiraan" hidden><p data-t="sedia"></p><strong id="noKiraan"></strong></div>
+    </div>
+  </section>
+
+  <section id="s-tamat" class="skrin" hidden>
+    <div class="kad">
+      <h2 id="tajukTamat"></h2>
+      <div id="markahAkhir"></div>
+      <h3 data-t="semak"></h3>
+      <div id="semakan"></div>
+      <div class="baris tengah">
+        <button class="btn kecil-btn hijau-btn" id="lagi" data-t="mainLagi"></button>
+        <button class="btn kecil-btn kelabu" id="keMenu" data-t="menuUtama"></button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<dialog id="cara">
+  <h2 data-t="caraMain"></h2>
+  <ol><li data-t="cara1"></li><li data-t="cara2"></li><li data-t="cara3"></li><li data-t="cara4"></li></ol>
+  <p class="nota" data-t="privasi"></p>
+  <p class="kecil" data-t="ilham"></p>
+  <form method="dialog"><button class="btn kecil-btn hijau-btn" data-t="faham"></button></form>
+</dialog>
+
+<script src="bahasa.js"></script>
+<script src="soalan.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
