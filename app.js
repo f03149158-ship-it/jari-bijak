@@ -36,27 +36,26 @@ $('bahasa').value = bhs;
 $('bahasa').onchange = e => { bhs = e.target.value; simpan('bahasa', bhs); $('mesejFail').textContent = $('mesejBorang').textContent = ''; guna(); };
 
 /* ---------- Bunyi ---------- */
-let bunyi = baca('bunyi', true), audio;
-function lukisBunyi() { $('btnBunyi').textContent = bunyi ? '🔊' : '🔇'; $('btnBunyi').setAttribute('aria-label', t('bunyi')); $('btnBunyi').setAttribute('aria-pressed', bunyi); }
-$('btnBunyi').onclick = () => { bunyi = !bunyi; simpan('bunyi', bunyi); lukisBunyi(); };
-function nada(...not) {
-  if (!bunyi) return;
-  try {
-    audio ??= new AudioContext(); audio.resume();
-    not.forEach((f, i) => {
-      const o = audio.createOscillator(), g = audio.createGain(), m = audio.currentTime + i * .12;
-      o.frequency.value = f; o.type = 'triangle';
-      g.gain.setValueAtTime(.2, m); g.gain.exponentialRampToValueAtTime(.001, m + .2);
-      o.connect(g).connect(audio.destination); o.start(m); o.stop(m + .22);
-    });
-  } catch { /* tiada audio */ }
+let bunyi = baca('bunyi', true), muzik = baca('muzik', true);
+function lukisBunyi() {
+  const papar = (id, ikon, label, on) => { $(id).textContent = ikon; $(id).setAttribute('aria-label', t(label)); $(id).title = t(label); $(id).setAttribute('aria-pressed', on); };
+  papar('btnBunyi', bunyi ? '🔊' : '🔇', 'bunyi', bunyi);
+  papar('btnMuzik', '🎵', 'muzik', muzik);
+  papar('senyap', bunyi || muzik ? '🔊' : '🔇', 'bunyi', bunyi || muzik);
+  Audio2.tetap(bunyi, muzik);
 }
+function tukarBunyi(b, m) { bunyi = b; muzik = m; simpan('bunyi', b); simpan('muzik', m); lukisBunyi(); }
+$('btnBunyi').onclick = () => tukarBunyi(!bunyi, muzik);
+$('btnMuzik').onclick = () => tukarBunyi(bunyi, !muzik);
+$('senyap').onclick = () => { const on = !(bunyi || muzik); tukarBunyi(on, on); };
+addEventListener('click', e => { if (e.target.closest('button:not(.jwp), .btn')) Audio2.kesan('klik'); });
 
 /* ---------- Navigasi ---------- */
 let mod = 1, bil = baca('bil', 5) === 10 ? 10 : 5;
 function tunjuk(nama) {
   ['menu', 'topik', 'bina', 'main', 'tamat'].forEach(s => { $('s-' + s).hidden = s !== nama; });
   $('bar').hidden = nama === 'main';
+  Audio2.lagu(nama === 'main' ? 'main' : 'menu');
   $('btnKembali').hidden = nama === 'menu';
   scrollTo(0, 0);
 }
@@ -185,7 +184,6 @@ async function mula(id) {
   tunjuk('main');
   $('lapisan').hidden = false; $('kadKamera').hidden = false; $('kiraan').hidden = true; $('putar').hidden = false; $('cubaLagi').hidden = true;
   $('tKamera').textContent = t('muatkan'); $('nKamera').textContent = t('muatkanNota');
-  nada(440);
   try { await hidupKamera(no); if (no === sesi) kira(no); }
   catch (err) {
     if (no !== sesi) return;
@@ -204,8 +202,8 @@ $('lagi').onclick = () => mula(topikAkhir);
 const tunggu = ms => new Promise(r => setTimeout(r, ms));
 async function kira(no) {
   $('kadKamera').hidden = true; $('kiraan').hidden = false;
-  for (let n = 3; n; n--) { $('noKiraan').textContent = n; nada(520); await tunggu(800); if (no !== sesi) return; }
-  $('lapisan').hidden = true; nada(780);
+  for (let n = 3; n; n--) { $('noKiraan').textContent = n; Audio2.kesan('kira'); await tunggu(800); if (no !== sesi) return; }
+  $('lapisan').hidden = true; Audio2.kesan('mula');
   main.sisi.forEach(papar);
 }
 
@@ -234,11 +232,11 @@ async function jawab(s, b) {
   const no = sesi, betul = b.jawapan === 0;
   s.kunci = true;
   s.butang.forEach(x => { x.disabled = true; x.style.setProperty('--isi', 0); if (x.jawapan === 0) x.classList.add('betul'); });
-  if (betul) { s.betul++; nada(660, 880, 1100); } else { b.classList.add('salah'); s.salah.push(main.soalan[s.i]); nada(240, 180); }
+  if (betul) { s.betul++; Audio2.kesan('betul'); } else { b.classList.add('salah'); s.salah.push(main.soalan[s.i]); Audio2.kesan('salah'); }
   await tunggu(MASA_MAKLUM);
   if (no !== sesi) return;
   s.i++;
-  if (main.sisi.every(x => x.i >= main.soalan.length)) { sesi++; matiKamera(); lukisTamat(); tunjuk('tamat'); konfeti(); nada(523, 659, 784, 1046); }
+  if (main.sisi.every(x => x.i >= main.soalan.length)) { sesi++; matiKamera(); lukisTamat(); tunjuk('tamat'); konfeti(); Audio2.kesan('tamat'); }
   else papar(s);
 }
 
@@ -314,7 +312,7 @@ function tahan(s, titik, dt, kini) {
   kena.forEach((k, i) => { if (!k) s.sekat[i] = false; else if (s.sekat[i]) kena[i] = false; });
   if (s.pilih >= 0 && kena[s.pilih]) { s.isi += dt; s.luput = 0; }
   else if (s.pilih >= 0 && !kena.includes(true) && (s.luput += dt) < 250) return; // jari hilang seketika
-  else { s.pilih = kena.indexOf(true); s.isi = s.luput = 0; }
+  else { s.pilih = kena.indexOf(true); s.isi = s.luput = 0; if (s.pilih >= 0) Audio2.kesan('sentuh'); }
   s.butang.forEach((b, i) => b.style.setProperty('--isi', i === s.pilih ? Math.min(s.isi / MASA_TAHAN, 1) : 0));
   if (s.pilih >= 0 && s.isi >= MASA_TAHAN) jawab(s, s.butang[s.pilih]);
 }

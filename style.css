@@ -140,3 +140,14 @@ h1, h2, .besar, #noKiraan, #markahAkhir strong { font-family: 'Pixelify Sans', v
 @keyframes jatuh { to { transform: translateY(110vh) rotate(540deg); } }
 @keyframes lompat { to { transform: translateY(-8px); } }
 @media (prefers-reduced-motion: reduce) { .logo { animation: none; } }
+
+/* Butang bunyi */
+#btnMuzik[aria-pressed=false] { background: #d5dde4; text-decoration: line-through; }
+#senyap { position: absolute; top: .8rem; right: .8rem; z-index: 4; width: 48px; height: 48px; padding: 0; border-radius: 50%; background: #fff; border: 2px solid #1f74b8; }
+#arena.dua ~ #senyap { top: auto; bottom: 4.4rem; right: calc(50% - 24px); }
+@media (max-width: 700px) {
+  #arena.dua ~ #keluar { left: calc(50% - 52px); }
+  #arena.dua ~ #senyap { top: calc(50% - 24px); bottom: auto; right: calc(50% - 52px); }
+  #btnKembali [data-t] { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .pilih-bahasa { min-width: 0; } .pilih-bahasa select { max-width: 38vw; }
+}
