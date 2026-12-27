@@ -3,16 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#cbe6fb">
+<meta name="theme-color" content="#8fd3ff">
 <title>Jari Bijak | Kuiz Interaktif PdP</title>
 <meta name="description" content="Kuiz interaktif berasaskan kamera untuk guru dan murid di Malaysia.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>☝️</text></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Baloo+Thambi+2:wght@500;700;800&family=Noto+Naskh+Arabic:wght@500;700&family=Noto+Sans+SC:wght@500;700;900&display=swap">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@700&family=Baloo+2:wght@500;700;800&family=Baloo+Thambi+2:wght@500;700;800&family=Noto+Naskh+Arabic:wght@500;700&family=Noto+Sans+SC:wght@500;700;900&display=swap">
+<link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
+<canvas id="dunia" aria-hidden="true"></canvas>
 
 <header id="bar">
   <button id="btnKembali" class="bar-btn" hidden><span class="anak" aria-hidden="true">←</span> <span data-t="kembali"></span></button>
@@ -90,8 +91,7 @@
 
   <section id="s-main" class="skrin-main" hidden>
     <video id="video" playsinline muted></video>
-    <div class="gelap"></div>
-    <div id="arena"></div>
+        <div id="arena"></div>
     <div id="penunjuk" aria-hidden="true"></div>
     <button id="keluar">✕</button>
     <div id="lapisan" class="lapisan" hidden>
@@ -130,8 +130,9 @@
   <form method="dialog"><button class="btn kecil-btn hijau-btn" data-t="faham"></button></form>
 </dialog>
 
-<script src="bahasa.js"></script>
-<script src="soalan.js"></script>
-<script src="app.js"></script>
+<script src="bahasa.js?v=3"></script>
+<script src="soalan.js?v=3"></script>
+<script src="dunia.js?v=3"></script>
+<script src="app.js?v=3"></script>
 </body>
 </html>

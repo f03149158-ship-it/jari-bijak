@@ -238,7 +238,7 @@ async function jawab(s, b) {
   await tunggu(MASA_MAKLUM);
   if (no !== sesi) return;
   s.i++;
-  if (main.sisi.every(x => x.i >= main.soalan.length)) { sesi++; matiKamera(); lukisTamat(); tunjuk('tamat'); nada(523, 659, 784, 1046); }
+  if (main.sisi.every(x => x.i >= main.soalan.length)) { sesi++; matiKamera(); lukisTamat(); tunjuk('tamat'); konfeti(); nada(523, 659, 784, 1046); }
   else papar(s);
 }
 
@@ -271,8 +271,11 @@ const muatPengesan = () => pengesan ??= (async () => {
 async function hidupKamera(no) {
   matiKamera();
   if (!navigator.mediaDevices) throw new Error('Perlukan HTTPS atau localhost');
-  const s = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false });
+  const s = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 1920 }, height: { ideal: 1080 }, frameRate: { ideal: 30 } }, audio: false });
   if (no !== sesi) { s.getTracks().forEach(x => x.stop()); return; }
+  /* Fokus automatik berterusan supaya imej tajam, jika kamera menyokongnya */
+  const trek = s.getVideoTracks()[0];
+  if (trek.getCapabilities?.().focusMode?.includes('continuous')) trek.applyConstraints({ advanced: [{ focusMode: 'continuous' }] }).catch(() => {});
   strim = s; video.srcObject = s; await video.play();
   const p = await muatPengesan();
   if (no !== sesi || strim !== s) return;
